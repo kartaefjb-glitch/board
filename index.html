@@ -67,7 +67,7 @@ small{display:block;color:var(--dim);font-size:14px;font-weight:400}
 #mv{flex:1;min-height:0;overflow:hidden}
 #mv button{display:grid;grid-template-columns:1fr auto 88px;width:100%;min-height:38px;height:38px;align-items:center;padding:0;text-align:right;font-variant-numeric:tabular-nums}
 #mv b{text-align:left;font-weight:600}
-.foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin-top:12px}
+.foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none;margin-top:12px}
 .foot>*{padding:0 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foot .btn.quiet{background:rgba(255,255,255,.14)}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
@@ -78,11 +78,12 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .card p{color:var(--dim);font-size:15px;margin-top:5px}
 .card textarea{height:100px;resize:none;border-radius:16px}
 .card .btn.quiet{background:rgba(255,255,255,.14)}
+#picks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#picks .btn{min-height:64px;border-radius:16px;font-size:18px;padding:0 8px}
 .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 #err{color:#ffb9a3}
 @media(max-height:710px){.time{font-size:96px}.video{max-height:57%}}
 @media(orientation:landscape) and (min-width:821px){
-.cine .board{padding:env(safe-area-inset-top) 0 6px;gap:8px 20px;grid-template-columns:196px 218px minmax(0,1fr) 178px;grid-template-rows:minmax(0,1fr) 108px 44px}
+.cine .board{padding:env(safe-area-inset-top) 0 6px;gap:8px 20px;grid-template-columns:196px 218px minmax(0,1fr) 262px;grid-template-rows:minmax(0,1fr) 108px 44px}
 .cine .left,.cine .right{display:contents}
 .cine .video{grid-area:1/1/2/-1;height:100%;max-height:none;max-width:100%;justify-self:center;border-radius:0;box-shadow:none}
 .cine .clk{grid-area:2/1;padding-left:18px;align-self:center}
@@ -91,9 +92,9 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .cine .weather{grid-area:2/2;margin:0;align-self:center}
 .cine .now .deg{font-size:30px}.cine small{font-size:13px;white-space:nowrap}.cine .day{font-size:14px}.cine .day svg{width:20px;height:20px}
 .cine .stock{grid-area:2/3;padding:6px 14px 8px;border-radius:16px}
-.cine .top .sym{font-size:19px}.cine .top .nm{font-size:15px}.cine .top .px{font-size:28px}.cine .top .ch{font-size:16px}
+.cine .top .sym{font-size:19px}.cine .top .nm{font-size:0}.cine .top .px{font-size:28px}.cine .top .ch{font-size:16px}
 .cine .mv{display:none}
-.cine .foot{grid-area:2/4;margin:0;padding-right:16px;align-self:center}
+.cine .foot{grid-area:2/4;grid-template-columns:repeat(3,1fr);margin:0;padding-right:16px;align-self:center}
 .cine .tape{border-radius:0;height:44px}.cine .run button{height:44px;font-size:16px}
 }
 @media(orientation:portrait),(max-width:820px){body{overflow:auto}.board{display:flex;flex-direction:column;height:auto;min-height:100%}.stock{flex:none;height:300px}.tape{flex:none;order:3}.mv{flex:none;height:230px}}
@@ -118,16 +119,17 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
     <section class="clk"><div class="time" id="time">--:--</div><div class="date" id="date"></div></section>
     <section class="weather"><div id="wbody"><p class="empty">讀取天氣中…</p></div></section>
     <section class="mv"><h2>漲跌最大</h2><div id="mv"></div></section>
-    <div class="foot"><button class="btn" id="snd">開聲音</button><button class="btn quiet" id="chan" aria-label="換頻道"></button><button class="btn quiet" id="mode"></button><button class="btn quiet" id="open">設定</button><a class="btn quiet" id="link" hidden>監控頁</a></div>
+    <div class="foot"><button class="btn" id="snd">開聲音</button><button class="btn quiet" id="chan" aria-label="換頻道"></button><button class="btn quiet" id="skip">下一部</button><button class="btn quiet" id="mode"></button><button class="btn quiet" id="open">設定</button><a class="btn quiet" id="link" hidden>監控頁</a></div>
   </div>
   <div class="tape" aria-label="股票跑馬燈"><div class="run" id="run"></div></div>
 </main>
 
+<div class="sheet" id="pick" hidden><div class="card" role="dialog" aria-label="選台"><h1>選台</h1><div id="picks"></div></div></div>
 <div class="sheet" id="sheet" hidden><form class="card" id="cfg" role="dialog" aria-label="設定">
   <h1>設定</h1>
   <label for="fv">YouTube 連結（一行一個）</label>
   <textarea id="fv" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…"></textarea>
-  <p>不填就播內建的音樂頻道。有填會多一個「我的影片」頻道，依序播完再循環。</p>
+  <p>不填就播內建頻道。有填會多一個「我的影片」頻道，依序播完再循環。</p>
   <label for="fs">股票代號（用空格分開）</label><input id="fs" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false">
   <p>走勢圖會輪流顯示，點跑馬燈可以直接看那一檔。報價是 Gate 永續合約，紅漲綠跌，漲跌幅以 24 小時計算。</p>
   <label for="fp">天氣地點</label><input id="fp" autocomplete="off">
@@ -140,8 +142,9 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},KEY='kanban-v1';
-var S={videos:'',ch:'',mode:'cine',stocks:'NVDA TSLA AAPL MSFT GOOGL AMZN META AVGO TSM AMD MU PLTR INTC COIN MSTR QQQ SPY',place:{name:'新莊',lat:25.036,lon:121.45},link:''};
+var S={videos:'',ch:'',mode:'cine',pos:{},stocks:'NVDA TSLA AAPL MSFT GOOGL AMZN META AVGO TSM AMD MU PLTR INTC COIN MSTR QQQ SPY',place:{name:'新莊',lat:25.036,lon:121.45},link:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(S.ver!==6){S.ver=6;S.ch=''}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var WD='日一二三四五六',today='',lastM=-1,wcode=0,rise=6,set=18;
@@ -198,17 +201,30 @@ function lines(t){return t.split('\n').filter(function(x){return x.trim()})}
 var P=null,ready=false,items=[],cur=0,fails=0,stuck=0,apiWait=0;
 function vmsg(t,b){$('vmsg').hidden=!t;if(t){$('vtext').textContent=t;$('vbtn').textContent=b}}
 var CH=[
+  {n:'AI 短劇',l:'PLBVPY1iaUyd6zhDelwQy-T3a5pGqwTKdx'},
+  {n:'AI 爽劇',l:'PLTPfj1RHzeB4'},
+  {n:'AI 懸疑',l:'PLa-2pdSHPC_o'},
   {n:'爵士咖啡',v:['jQPW1e352uY','sbQVS0RbA_Q','zu1jH_GSa68']},
   {n:'Lofi',v:['rFZHOHl-L8A','1y0kg0nsk-w']},
   {n:'城市雨夜',v:['DbWhWVSLP74','r5jVqLm4yM8']},
   {n:'東京夜景',v:['lO9SQpDnlQQ','bpA7m9WBLSE']},
   {n:'自然鋼琴',v:['50FHptzc5J8','Om746TpIyaA']}],chFail=0;
-function chans(){var m=lines(S.videos).map(parse).filter(Boolean),c=CH.map(function(x){return{n:x.n,i:x.v.map(function(v){return{v:v}})}});return m.length?[{n:'我的影片',i:m}].concat(c):c}
+function chans(){var m=lines(S.videos).map(parse).filter(Boolean),c=CH.map(function(x){return{n:x.n,i:x.l?[{l:x.l}]:x.v.map(function(v){return{v:v}})}});return m.length?[{n:'我的影片',i:m}].concat(c):c}
 function videos(){var c=chans(),x=c.filter(function(a){return a.n===S.ch})[0]||c[0];S.ch=x.n;$('chan').textContent=x.n;items=x.i;cur=0;fails=0;
   vmsg('');if(ready)play();else if(!P)api()}
 function nextCh(){var c=chans(),i=c.map(function(a){return a.n}).indexOf(S.ch);S.ch=c[(i+1)%c.length].n;store();videos()}
-$('chan').onclick=function(){chFail=0;nextCh()};
-function mode(){var k=S.mode==='cine';document.body.classList.toggle('cine',k);$('mode').textContent=k?'股票版面':'影片版面';if(L.length){draw();movers()}}
+/* 選台 */
+$('chan').onclick=function(){var g=$('picks');g.textContent='';chans().forEach(function(c){var b=el('button','btn'+(c.n===S.ch?'':' quiet'),c.n);
+  b.onclick=function(){$('pick').hidden=true;if(c.n===S.ch)return;S.ch=c.n;chFail=0;store();videos()};g.appendChild(b)});$('pick').hidden=false};
+$('pick').onclick=function(e){if(e.target===this)this.hidden=true};
+$('skip').onclick=function(){if(!ready||!items.length)return;if(items[cur].l){var l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)P.nextVideo();else P.playVideoAt(0)}else next()};
+/* 清單頻道記住播到哪一部、哪一分鐘 */
+var want=null;
+setInterval(function(){if(!ready||want||!items[cur]||!items[cur].l||P.getPlayerState()!==1)return;var d=P.getVideoData()||{};
+  S.pos[S.ch]={i:P.getPlaylistIndex(),t:Math.floor(P.getCurrentTime()),v:d.video_id};store()},1e4);
+function resumed(){if(!want)return;var w=want,d=P.getVideoData()||{};want=null;if(d.video_id===w.v)return;
+  var j=(P.getPlaylist()||[]).indexOf(w.v);if(j>=0)P.playVideoAt(j);else P.seekTo(0,true)}
+function mode(){var k=S.mode==='cine';document.body.classList.toggle('cine',k);$('mode').textContent=k?'看股票':'看影片';if(L.length){draw();movers()}}
 $('mode').onclick=function(){S.mode=S.mode==='cine'?'grid':'cine';store();mode()};
 function api(){if(window.YT&&YT.Player)return make();
   var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
@@ -217,16 +233,16 @@ function api(){if(window.YT&&YT.Player)return make();
 window.onYouTubeIframeAPIReady=function(){make()};
 function make(){if(P)return;P=new YT.Player('player',{width:'100%',height:'100%',playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,origin:location.origin},
   events:{onReady:function(){ready=true;P.mute();if(items.length)play()},
-  onStateChange:function(e){if(e.data===1){fails=0;chFail=0;stuck=0;sound()}if(e.data===0)ended()},
+  onStateChange:function(e){if(e.data===1){resumed();fails=0;chFail=0;stuck=0;sound()}if(e.data===0)ended()},
   onError:function(){if(++fails>=(items[cur]&&items[cur].l?3:items.length)){fails=0;
       if(++chFail<chans().length)return nextCh();
       chFail=0;vmsg('目前的影片都無法播放，請換一部。','換影片');return}
     if(items[cur]&&items[cur].l)P.nextVideo();else next()}}})}
 function play(){var i=items[cur];if(!i)return;
-  if(i.l)P.loadPlaylist({listType:'playlist',list:i.l});else P.loadVideoById(i.v)}
+  var s=i.l&&S.pos[S.ch];want=s||null;if(i.l)P.loadPlaylist({listType:'playlist',list:i.l,index:s?s.i:0,startSeconds:s?s.t:0});else P.loadVideoById(i.v)}
 function next(){cur=(cur+1)%items.length;play()}
 function ended(){if(!items.length)return;
-  if(items[cur].l){var l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return}next()}
+  if(items[cur].l){var l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return;delete S.pos[S.ch]}next()}
 /* 聲音：iPad 規定要先點一下才能出聲 */
 function sound(){if(ready)$('snd').textContent=P.isMuted()?'開聲音':'靜音'}
 setInterval(sound,2000);
