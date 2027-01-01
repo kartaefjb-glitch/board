@@ -4,75 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="看板">
-<meta name="theme-color" content="#1d2022">
+<meta name="theme-color" content="#0b1730">
 <title>資訊看板</title>
 <style>
-:root{--bg:#1d2022;--panel:#282c2f;--line:#3c4246;--ink:#f3f2ec;--dim:#a9b0b2;--sign:#0b5a43;--yellow:#f4c430;
---num:"Avenir Next Condensed","Roboto Condensed","PingFang TC",sans-serif}
+:root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(6,14,30,.34);--hair:rgba(255,255,255,.16);--sun:#ffd166}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;overflow:hidden}
+body{background:#0b1730;color:var(--ink);font:17px/1.4 -apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{border:0;background:none;min-height:44px;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
-.board{height:100%;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 312px}
-.left,.right{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
-.video{position:relative;aspect-ratio:16/9;max-height:62%;background:#000;border-radius:10px;overflow:hidden;flex:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.skybg,.orb{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-2}
+.skybg{transition:opacity 2s}
+.orb{z-index:-1;right:auto;bottom:auto;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;pointer-events:none}
+.board{height:100%;padding:20px;padding-top:calc(16px + env(safe-area-inset-top));display:grid;gap:26px;grid-template-columns:minmax(0,1fr) 290px}
+.left,.right{display:flex;flex-direction:column;min-height:0;min-width:0}
+.left{gap:16px}
+.video{position:relative;aspect-ratio:16/9;max-height:62%;background:#000;border-radius:20px;overflow:hidden;flex:none;box-shadow:0 18px 44px rgba(0,0,0,.34)}
 .video iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
-.msg{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#111314;color:var(--dim)}
-.btn{background:var(--yellow);color:#1d2022;border-radius:8px;padding:0 20px;font-weight:600}
-.btn.quiet{background:var(--line);color:var(--ink)}
+.msg{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;background:#0c1526;color:var(--dim)}
+.msg span{max-width:24em}
+.btn{background:#fff;color:#12203a;border-radius:22px;padding:0 22px;font-weight:600}
+.btn.quiet{background:var(--glass);color:var(--ink)}
 .lower{flex:1;min-height:0;display:grid;grid-template-columns:5fr 6fr;gap:16px}
-.panel{background:var(--panel);border-radius:10px;padding:14px 16px;min-height:0;min-width:0;display:flex;flex-direction:column}
-h2{font-size:17px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.panel{background:var(--glass);border-radius:20px;padding:14px 18px;min-height:0;min-width:0;display:flex;flex-direction:column}
+h2{font-size:15px;font-weight:600;color:var(--dim);margin-bottom:2px}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;list-style:none;padding:0}
-.empty{color:var(--dim);padding:10px 0}
-.cd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.empty{color:var(--dim);padding:8px 0}
+.cd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--hair)}
 .cd:last-child{border:0}
 .cd span:first-child,.td .t{overflow-wrap:anywhere;min-width:0}
-.cd b{font:600 32px/1 var(--num);color:var(--yellow);font-variant-numeric:tabular-nums}
-.cd .d{white-space:nowrap;color:var(--dim)}
+.cd b{font-weight:300;font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums}
+.cd:first-child b{color:var(--sun)}
+.cd .d{white-space:nowrap;color:var(--dim);font-size:15px}
 .td{display:flex;align-items:center}
-.td .t{flex:1;text-align:left;padding:8px 0;display:flex;gap:10px;align-items:center}
-.td i{flex:none;width:22px;height:22px;border:2px solid var(--dim);border-radius:5px}
-.td.done i{background:var(--yellow);border-color:var(--yellow)}
-.td.done .t{color:var(--dim);text-decoration:line-through}
+.td .t{flex:1;text-align:left;padding:8px 0;display:flex;gap:12px;align-items:center}
+.td i{flex:none;width:22px;height:22px;border:1.5px solid rgba(255,255,255,.7);border-radius:50%}
+.td.done i{background:var(--sun);border-color:var(--sun)}
+.td.done .t{color:rgba(255,255,255,.6);text-decoration:line-through}
 .x{flex:none;width:44px;color:var(--dim);font-size:20px}
-form.add{display:flex;gap:8px;margin-top:8px}
-input,textarea{width:100%;min-width:0;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;-webkit-appearance:none}
-.sign{background:var(--sign);border:3px solid var(--ink);border-radius:14px;padding:14px 18px 16px;text-align:center;flex:none}
-.time{font:600 104px/1 var(--num);font-variant-numeric:tabular-nums}
-.date{font-size:21px;font-weight:600;margin-top:4px}
-.weather{flex:1}
-.now{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.now .deg{font:600 62px/1.1 var(--num)}
-.now .sky{text-align:right;font-size:19px}
-.now small{display:block;color:var(--dim);font-size:15px}
-.days{margin-top:8px;border-top:1px solid var(--line);overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
-.day{display:grid;grid-template-columns:44px 1fr 48px 74px;align-items:center;gap:4px;padding:3px 0;font-size:16px}
-.day span:nth-child(3){color:#8cc4e0;text-align:right}
-.day span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.foot{display:flex;gap:8px;flex:none}
-.foot>*{flex:1}
+form.add{display:flex;gap:8px;margin-top:6px}
+form.add .btn{padding:0;flex:0 0 44px;font-size:20px;background:rgba(255,255,255,.18)}
+input,textarea{width:100%;min-width:0;min-height:44px;background:rgba(255,255,255,.1);border:1px solid transparent;border-radius:22px;padding:9px 16px;-webkit-appearance:none}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.6)}
+.time{font-weight:200;font-size:112px;line-height:1;letter-spacing:-5px;margin-left:-6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date{font-size:20px;font-weight:500;margin-top:6px}
+.weather{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:24px}
+#wbody{display:flex;flex-direction:column;flex:1;min-height:0}
+.now{display:flex;align-items:center;gap:12px}
+.now svg{width:68px;height:68px;flex:none;margin-left:-4px}
+.now .deg{font-weight:200;font-size:62px;line-height:1;letter-spacing:-2px}
+.now .sky{font-size:18px;font-weight:500;line-height:1.3}
+small{display:block;color:var(--dim);font-size:15px;font-weight:400}
+.curve{width:100%;height:112px;margin-top:10px;flex:none;overflow:visible}
+.curve text{fill:#fff;font-size:14px;text-anchor:middle}
+.curve .h{fill:rgba(255,255,255,.74);font-size:13px}
+.days{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;margin-top:8px;border-top:1px solid var(--hair);padding-top:4px}
+.day{display:grid;grid-template-columns:48px 34px 1fr auto;align-items:center}
+.day svg{width:28px;height:28px;display:block}
+.day .r{color:#bfe3ff;font-size:15px;padding-left:8px}
+.day .v{font-variant-numeric:tabular-nums}
+.day .v em{font-style:normal;color:var(--dim);margin-right:10px}
+.foot{display:flex;gap:8px;flex:none;margin-top:12px}
+.foot>*{flex:1;padding:0 8px}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
-.sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-.card{background:var(--panel);border-radius:14px;width:680px;max-width:100%;max-height:100%;overflow-y:auto;padding:22px 24px}
-.card h1{font-size:23px;margin-bottom:14px}
+.sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(3,8,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.card{background:#1a2740;border-radius:24px;width:680px;max-width:100%;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 28px}
+.card h1{font-size:24px;margin-bottom:14px}
 .card label{display:block;font-weight:600;margin:14px 0 6px}
 .card p{color:var(--dim);font-size:15px;margin-top:5px}
-.card textarea{height:104px;resize:none}
+.card textarea{height:100px;resize:none;border-radius:16px}
+.card .btn.quiet{background:rgba(255,255,255,.14)}
 .row{display:flex;gap:8px;margin-bottom:8px}
-.row input[type=date]{flex:0 0 180px}
+.row input[type=date]{flex:0 0 180px;color-scheme:dark}
 .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-#err{color:#ffb39a}
-@media(max-height:700px){.time{font-size:84px}.video{max-height:58%}}
-@media(orientation:portrait){.board{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.right{order:-1;flex-direction:row}.sign,.weather{flex:1}.time{font-size:84px}.days,.foot a{display:none!important}.foot{flex-direction:column;flex:0 0 76px}}
+#err{color:#ffb9a3}
+@media(max-height:710px){.time{font-size:96px}.weather{margin-top:14px}.video{max-height:58%}.curve{height:98px;margin-top:4px}}
+@media(orientation:portrait),(max-width:820px){body{overflow:auto}.board{display:flex;flex-direction:column;height:auto;min-height:100%}.lower .panel{min-height:240px}.days{min-height:210px}}
+@media(max-width:560px){.lower{grid-template-columns:1fr}.row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.skybg{transition:none}}
 </style>
 </head>
 <body>
+<div class="skybg" id="bg"></div><div class="orb" id="orb"></div>
 <main class="board">
   <div class="left">
     <section class="video" aria-label="YouTube">
@@ -87,9 +104,9 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
     </div>
   </div>
   <div class="right">
-    <section class="sign"><div class="time" id="time">--:--</div><div class="date" id="date"></div></section>
-    <section class="panel weather"><h2 id="wplace"></h2><div id="wbody" style="display:flex;flex-direction:column;flex:1;min-height:0"><p class="empty">讀取天氣中…</p></div></section>
-    <div class="foot"><a class="btn quiet" id="link" hidden>監控頁</a><button class="btn quiet" id="open">設定</button></div>
+    <section><div class="time" id="time">--:--</div><div class="date" id="date"></div></section>
+    <section class="weather"><div id="wbody"><p class="empty">讀取天氣中…</p></div></section>
+    <div class="foot"><button class="btn" id="snd" hidden>開聲音</button><a class="btn quiet" id="link" hidden>監控頁</a><button class="btn quiet" id="open">設定</button></div>
   </div>
 </main>
 
@@ -113,11 +130,21 @@ var S={videos:'',counts:[],todos:[],place:{name:'新莊',lat:25.036,lon:121.45},
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-var WD='日一二三四五六',today='';
+var WD='日一二三四五六',today='',lastM=-1,wcode=0,rise=6,set=18;
+
+/* 背景：隨時間與天氣變化 */
+var SKY={night:['#070d1f','#14284a','#2c4a68'],dawn:['#21386a','#7d567c','#b96e5c'],day:['#15497c','#2a6f9f','#43839d'],dusk:['#18244f','#70406c','#b35c48'],grey:['#24323f','#3d5162','#546978']};
+function scene(){var d=new Date(),h=d.getHours()+d.getMinutes()/60,wet=wcode>=3,
+  k=h<rise-.7||h>set+.7?'night':wet?'grey':h<rise+1?'dawn':h>set-1?'dusk':'day',c=SKY[k];
+  $('bg').style.background='linear-gradient(168deg,'+c[0]+','+c[1]+' 55%,'+c[2]+')';
+  var n=k==='night',f=n?((h-set+24)%24)/(rise-set+24):(h-rise)/(set-rise);f=Math.min(1,Math.max(0,f));
+  var o=$('orb').style;o.left=(8+84*f)+'%';o.top=(70-62*Math.sin(Math.PI*f))+'%';
+  o.background='radial-gradient(circle,'+(n?'rgba(150,185,255,.20)':wet?'rgba(255,255,255,.12)':'rgba(255,214,140,.34)')+',rgba(255,255,255,0) 68%)'}
 
 /* 時鐘 */
 function p2(n){return(n<10?'0':'')+n}
 function tick(){var d=new Date();$('time').textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+  if(d.getMinutes()!==lastM){lastM=d.getMinutes();scene()}
   var k=d.toDateString();
   if(k!==today){today=k;$('date').textContent=(d.getMonth()+1)+' 月 '+d.getDate()+' 日　星期'+WD[d.getDay()];counts()}}
 
@@ -142,17 +169,40 @@ $('tdf').onsubmit=function(e){e.preventDefault();var v=$('tdi').value.trim();if(
 
 /* 天氣 */
 function sky(c){return c===0?'晴':c<=2?'晴時多雲':c===3?'陰':c<=48?'霧':c<=57?'毛毛雨':c<=67?'雨':c<=77?'雪':c<=82?'陣雨':c<=86?'陣雪':'雷雨'}
+var CL='<path d="M15 37a8.5 8.5 0 0 1 .8-17A12 12 0 0 1 38.6 22.5 7.3 7.3 0 0 1 37.5 37Z" fill="#fff"/>';
+function icon(c,n){var b='',body=n?'<path d="M30 9a15 15 0 1 0 10 25A17 17 0 0 1 30 9Z" fill="#ffe6a8"/>':'<circle cx="24" cy="24" r="9.5" fill="#ffd166"/>';
+  if(c===0){b=body;if(!n)for(var i=0;i<8;i++)b+='<path d="M24 5.5v4.5" stroke="#ffd166" stroke-width="3" stroke-linecap="round" transform="rotate('+i*45+' 24 24)"/>'}
+  else if(c<=2)b=(n?'<g transform="translate(14 -3) scale(.72)">':'<g transform="translate(9 -7)">')+body+'</g><g transform="translate(-3 4)">'+CL+'</g>';
+  else if(c===3)b='<g opacity=".55" transform="translate(13 -3) scale(.8)">'+CL+'</g>'+CL;
+  else{b='<g transform="translate(0 -7)">'+CL+'</g>';
+    if(c<=48)b+='<path d="M11 36h26M15 42h18" stroke="#fff" stroke-width="2.8" stroke-linecap="round" opacity=".7"/>';
+    else if(c>=95)b+='<path d="M26 31l-7 9h5l-2 7 8-10h-5l3-6Z" fill="#ffd166"/>';
+    else if((c>=71&&c<=77)||c>=85)b+='<g fill="#fff"><circle cx="16" cy="38" r="2"/><circle cx="25" cy="42" r="2"/><circle cx="34" cy="38" r="2"/></g>';
+    else b+='<path d="M17 35l-2.5 7M26 35l-2.5 7M35 35l-2.5 7" stroke="#8fd0ff" stroke-width="3" stroke-linecap="round"/>'}
+  var t=document.createElement('div');t.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+b+'</svg>';return t.firstChild}
+/* 未來 12 小時溫度曲線 */
+function curve(H,i){var T=[],k;for(k=0;k<13&&i+k<H.time.length;k++)T.push(H.temperature_2m[i+k]);
+  var lo=Math.min.apply(0,T),hi=Math.max.apply(0,T),sp=Math.max(hi-lo,3),n=T.length-1,
+  P=T.map(function(v,q){return[14+q*262/n,74-(v-lo)/sp*42]}),d='M'+P[0];
+  for(k=1;k<P.length;k++){var m=(P[k-1][0]+P[k][0])/2;d+='C'+m+','+P[k-1][1]+' '+m+','+P[k][1]+' '+P[k]}
+  var o='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L'+P[n][0]+',92 14,92Z" fill="url(#g)"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
+  for(k=0;k<=n;k+=3)o+='<text x="'+P[k][0]+'" y="'+(P[k][1]-11)+'">'+Math.round(T[k])+'°</text><text class="h" x="'+P[k][0]+'" y="109">'+(k?+H.time[i+k].slice(11,13)+'時':'現在')+'</text>';
+  o+='<circle cx="'+P[0][0]+'" cy="'+P[0][1]+'" r="4.5" fill="#ffd166"/>';
+  var t=document.createElement('div');t.innerHTML='<svg class="curve" viewBox="0 0 290 112" role="img" aria-label="未來 12 小時氣溫">'+o+'</svg>';return t.firstChild}
+function hr(t){return+t.slice(11,13)+t.slice(14,16)/60}
 function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw Error(r.status);return r.json()})}
 var wOK=false,wSeq=0;
-function weather(){var q=++wSeq;$('wplace').textContent=S.place.name;
-  getJSON('https://api.open-meteo.com/v1/forecast?latitude='+S.place.lat+'&longitude='+S.place.lon+'&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6')
-  .then(function(w){if(q!==wSeq)return;wOK=true;var b=$('wbody'),c=w.current,d=w.daily,R=Math.round;b.textContent='';
-    var n=el('div','now'),s=el('div','sky',sky(c.weather_code));n.appendChild(el('div','deg',R(c.temperature_2m)+'°'));
-    s.appendChild(el('small','','體感 '+R(c.apparent_temperature)+'°'));n.appendChild(s);b.appendChild(n);
+function weather(){var q=++wSeq;
+  getJSON('https://api.open-meteo.com/v1/forecast?latitude='+S.place.lat+'&longitude='+S.place.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5')
+  .then(function(w){if(q!==wSeq)return;var b=$('wbody'),c=w.current,d=w.daily,R=Math.round,f=document.createDocumentFragment();
+    var n=el('div','now'),s=el('div','sky',sky(c.weather_code));n.appendChild(icon(c.weather_code,!c.is_day));n.appendChild(el('div','deg',R(c.temperature_2m)+'°'));
+    s.appendChild(el('small','',S.place.name));s.appendChild(el('small','','體感 '+R(c.apparent_temperature)+'°'));n.appendChild(s);f.appendChild(n);
+    var i=w.hourly.time.indexOf(c.time.slice(0,13)+':00');if(i>=0)f.appendChild(curve(w.hourly,i));
     var g=el('div','days');
-    d.time.forEach(function(t,i){var a=t.split('-'),r=el('div','day'),p=d.precipitation_probability_max[i];
-      [i?'週'+WD[new Date(+a[0],a[1]-1,+a[2]).getDay()]:'今天',sky(d.weather_code[i]),p==null?'':p+'%',R(d.temperature_2m_min[i])+'–'+R(d.temperature_2m_max[i])+'°'].forEach(function(x){r.appendChild(el('span','',x))});
-      g.appendChild(r)});b.appendChild(g)})
+    d.time.forEach(function(t,i){var a=t.split('-'),r=el('div','day'),p=d.precipitation_probability_max[i],v=el('span','v');
+      r.appendChild(el('span','',i?'週'+WD[new Date(+a[0],a[1]-1,+a[2]).getDay()]:'今天'));r.appendChild(icon(d.weather_code[i]));
+      r.appendChild(el('span','r',p>=10?p+'%':''));v.appendChild(el('em','',R(d.temperature_2m_min[i])+'°'));v.appendChild(document.createTextNode(R(d.temperature_2m_max[i])+'°'));r.appendChild(v);g.appendChild(r)});
+    f.appendChild(g);b.textContent='';b.appendChild(f);wOK=true;wcode=c.weather_code;rise=hr(d.sunrise[0]);set=hr(d.sunset[0]);scene()})
   .catch(function(){if(q!==wSeq||wOK)return;$('wbody').textContent='';$('wbody').appendChild(el('p','empty','讀不到天氣，1 分鐘後再試。'));setTimeout(weather,6e4)})}
 
 /* YouTube */
@@ -173,7 +223,7 @@ function api(){if(window.YT&&YT.Player)return make();
 window.onYouTubeIframeAPIReady=function(){make()};
 function make(){if(P)return;P=new YT.Player('player',{width:'100%',height:'100%',playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,origin:location.origin},
   events:{onReady:function(){ready=true;P.mute();if(items.length)play()},
-  onStateChange:function(e){if(e.data===1){fails=0;stuck=0}if(e.data===0)ended()},
+  onStateChange:function(e){if(e.data===1){fails=0;stuck=0;sound()}if(e.data===0)ended()},
   onError:function(){if(++fails>=Math.max(3,items.length)){fails=0;vmsg('這些影片無法在看板播放，可能是作者關閉了外部嵌入，請換一部。','更換影片');return}
     if(items[cur]&&items[cur].l)P.nextVideo();else next()}}})}
 function play(){var i=items[cur];if(!i)return;
@@ -181,6 +231,11 @@ function play(){var i=items[cur];if(!i)return;
 function next(){cur=(cur+1)%items.length;play()}
 function ended(){if(!items.length)return;
   if(items[cur].l){var l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return}next()}
+/* 聲音：iPad 規定要先點一下才能出聲 */
+function sound(){$('snd').hidden=!(ready&&items.length&&P.isMuted())}
+setInterval(sound,2000);
+$('snd').onclick=function(){if(!ready)return;P.unMute();P.setVolume(100);P.playVideo();$('snd').hidden=true;
+  setTimeout(function(){var t=P.getPlayerState();if(t!==1&&t!==3){P.mute();P.playVideo();$('snd').hidden=false;$('snd').textContent='請點影片上的喇叭'}},1500)};
 /* 卡在緩衝超過 1 分鐘就重新載入該影片 */
 setInterval(function(){if(!ready||!items.length||!$('vmsg').hidden)return;var s=P.getPlayerState();
   if(s===3||s===-1){if(++stuck>=4){stuck=0;play()}}else stuck=0},15e3);
