@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="看板">
+<meta name="theme-color" content="#1d2022">
+<title>資訊看板</title>
+<style>
+:root{--bg:#1d2022;--panel:#282c2f;--line:#3c4246;--ink:#f3f2ec;--dim:#a9b0b2;--sign:#0b5a43;--yellow:#f4c430;
+--num:"Avenir Next Condensed","Roboto Condensed","PingFang TC",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.board{height:100%;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 312px}
+.left,.right{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+.video{position:relative;aspect-ratio:16/9;max-height:62%;background:#000;border-radius:10px;overflow:hidden;flex:none}
+.video iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.msg{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#111314;color:var(--dim)}
+.btn{background:var(--yellow);color:#1d2022;border-radius:8px;padding:0 20px;font-weight:600}
+.btn.quiet{background:var(--line);color:var(--ink)}
+.lower{flex:1;min-height:0;display:grid;grid-template-columns:5fr 6fr;gap:16px}
+.panel{background:var(--panel);border-radius:10px;padding:14px 16px;min-height:0;min-width:0;display:flex;flex-direction:column}
+h2{font-size:17px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;list-style:none;padding:0}
+.empty{color:var(--dim);padding:10px 0}
+.cd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.cd:last-child{border:0}
+.cd span:first-child,.td .t{overflow-wrap:anywhere;min-width:0}
+.cd b{font:600 32px/1 var(--num);color:var(--yellow);font-variant-numeric:tabular-nums}
+.cd .d{white-space:nowrap;color:var(--dim)}
+.td{display:flex;align-items:center}
+.td .t{flex:1;text-align:left;padding:8px 0;display:flex;gap:10px;align-items:center}
+.td i{flex:none;width:22px;height:22px;border:2px solid var(--dim);border-radius:5px}
+.td.done i{background:var(--yellow);border-color:var(--yellow)}
+.td.done .t{color:var(--dim);text-decoration:line-through}
+.x{flex:none;width:44px;color:var(--dim);font-size:20px}
+form.add{display:flex;gap:8px;margin-top:8px}
+input,textarea{width:100%;min-width:0;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;-webkit-appearance:none}
+.sign{background:var(--sign);border:3px solid var(--ink);border-radius:14px;padding:14px 18px 16px;text-align:center;flex:none}
+.time{font:600 104px/1 var(--num);font-variant-numeric:tabular-nums}
+.date{font-size:21px;font-weight:600;margin-top:4px}
+.weather{flex:1}
+.now{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.now .deg{font:600 62px/1.1 var(--num)}
+.now .sky{text-align:right;font-size:19px}
+.now small{display:block;color:var(--dim);font-size:15px}
+.days{margin-top:8px;border-top:1px solid var(--line);overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+.day{display:grid;grid-template-columns:44px 1fr 48px 74px;align-items:center;gap:4px;padding:3px 0;font-size:16px}
+.day span:nth-child(3){color:#8cc4e0;text-align:right}
+.day span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.foot{display:flex;gap:8px;flex:none}
+.foot>*{flex:1}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+.sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.card{background:var(--panel);border-radius:14px;width:680px;max-width:100%;max-height:100%;overflow-y:auto;padding:22px 24px}
+.card h1{font-size:23px;margin-bottom:14px}
+.card label{display:block;font-weight:600;margin:14px 0 6px}
+.card p{color:var(--dim);font-size:15px;margin-top:5px}
+.card textarea{height:104px;resize:none}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row input[type=date]{flex:0 0 180px}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#err{color:#ffb39a}
+@media(max-height:700px){.time{font-size:84px}.video{max-height:58%}}
+@media(orientation:portrait){.board{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.right{order:-1;flex-direction:row}.sign,.weather{flex:1}.time{font-size:84px}.days,.foot a{display:none!important}.foot{flex-direction:column;flex:0 0 76px}}
+</style>
+</head>
+<body>
+<main class="board">
+  <div class="left">
+    <section class="video" aria-label="YouTube">
+      <div id="player"></div>
+      <div class="msg" id="vmsg"><span id="vtext">貼上 YouTube 影片、直播或播放清單的連結，就會在這裡一直播放。</span><button class="btn" id="vbtn">加入影片</button></div>
+    </section>
+    <div class="lower">
+      <section class="panel"><h2>倒數</h2><ul class="scroll" id="cds"></ul></section>
+      <section class="panel"><h2>待辦</h2><ul class="scroll" id="tds"></ul>
+        <form class="add" id="tdf"><input id="tdi" placeholder="新增待辦" aria-label="新增待辦" autocomplete="off"><button class="btn quiet" aria-label="加入">＋</button></form>
+      </section>
+    </div>
+  </div>
+  <div class="right">
+    <section class="sign"><div class="time" id="time">--:--</div><div class="date" id="date"></div></section>
+    <section class="panel weather"><h2 id="wplace"></h2><div id="wbody" style="display:flex;flex-direction:column;flex:1;min-height:0"><p class="empty">讀取天氣中…</p></div></section>
+    <div class="foot"><a class="btn quiet" id="link" hidden>監控頁</a><button class="btn quiet" id="open">設定</button></div>
+  </div>
+</main>
+
+<div class="sheet" id="sheet" hidden><form class="card" id="cfg" role="dialog" aria-label="設定">
+  <h1>設定</h1>
+  <label for="fv">YouTube 連結（一行一個）</label>
+  <textarea id="fv" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…"></textarea>
+  <p>影片、直播、播放清單都可以，會依序播完再從頭循環。</p>
+  <label>倒數日</label><div id="fc"></div><button type="button" class="btn quiet" id="addc">＋ 新增一個日期</button>
+  <label for="fp">天氣地點</label><input id="fp" autocomplete="off">
+  <label for="fl">監控頁網址（可不填）</label><input id="fl" type="url" autocapitalize="off" placeholder="https://">
+  <p id="err" role="alert"></p>
+  <div class="acts"><button type="button" class="btn quiet" id="cancel">取消</button><button class="btn" id="save">儲存</button></div>
+</form></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},KEY='kanban-v1';
+var S={videos:'',counts:[],todos:[],place:{name:'新莊',lat:25.036,lon:121.45},link:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var WD='日一二三四五六',today='';
+
+/* 時鐘 */
+function p2(n){return(n<10?'0':'')+n}
+function tick(){var d=new Date();$('time').textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+  var k=d.toDateString();
+  if(k!==today){today=k;$('date').textContent=(d.getMonth()+1)+' 月 '+d.getDate()+' 日　星期'+WD[d.getDay()];counts()}}
+
+/* 倒數 */
+function daysTo(s){var a=s.split('-'),n=new Date();return Math.round((Date.UTC(+a[0],a[1]-1,+a[2])-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
+function counts(){var u=$('cds');u.textContent='';
+  var l=S.counts.map(function(c){return{n:c.name,d:daysTo(c.date)}}).filter(function(c){return c.d>=0}).sort(function(a,b){return a.d-b.d});
+  if(!l.length){u.appendChild(el('li','empty','在「設定」加入日期。'));return}
+  l.forEach(function(c){var li=el('li','cd'),r=el('span','d');li.appendChild(el('span','',c.n));
+    if(c.d===0)r.appendChild(el('b','','今天'));else{r.appendChild(el('b','',c.d));r.appendChild(document.createTextNode(' 天'))}
+    li.appendChild(r);u.appendChild(li)})}
+
+/* 待辦 */
+function todos(){var u=$('tds');u.textContent='';
+  if(!S.todos.length)u.appendChild(el('li','empty','目前沒有待辦。'));
+  S.todos.forEach(function(t,i){var li=el('li','td'+(t.done?' done':'')),b=el('button','t'),x=el('button','x','×');
+    b.appendChild(el('i'));b.appendChild(el('span','',t.text));b.setAttribute('aria-pressed',!!t.done);x.setAttribute('aria-label','刪除 '+t.text);
+    b.onclick=function(){t.done=!t.done;store();todos()};
+    x.onclick=function(){S.todos.splice(i,1);store();todos()};
+    li.appendChild(b);li.appendChild(x);u.appendChild(li)})}
+$('tdf').onsubmit=function(e){e.preventDefault();var v=$('tdi').value.trim();if(!v)return;S.todos.push({text:v,done:false});$('tdi').value='';store();todos();$('tds').scrollTop=1e6};
+
+/* 天氣 */
+function sky(c){return c===0?'晴':c<=2?'晴時多雲':c===3?'陰':c<=48?'霧':c<=57?'毛毛雨':c<=67?'雨':c<=77?'雪':c<=82?'陣雨':c<=86?'陣雪':'雷雨'}
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw Error(r.status);return r.json()})}
+var wOK=false,wSeq=0;
+function weather(){var q=++wSeq;$('wplace').textContent=S.place.name;
+  getJSON('https://api.open-meteo.com/v1/forecast?latitude='+S.place.lat+'&longitude='+S.place.lon+'&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6')
+  .then(function(w){if(q!==wSeq)return;wOK=true;var b=$('wbody'),c=w.current,d=w.daily,R=Math.round;b.textContent='';
+    var n=el('div','now'),s=el('div','sky',sky(c.weather_code));n.appendChild(el('div','deg',R(c.temperature_2m)+'°'));
+    s.appendChild(el('small','','體感 '+R(c.apparent_temperature)+'°'));n.appendChild(s);b.appendChild(n);
+    var g=el('div','days');
+    d.time.forEach(function(t,i){var a=t.split('-'),r=el('div','day'),p=d.precipitation_probability_max[i];
+      [i?'週'+WD[new Date(+a[0],a[1]-1,+a[2]).getDay()]:'今天',sky(d.weather_code[i]),p==null?'':p+'%',R(d.temperature_2m_min[i])+'–'+R(d.temperature_2m_max[i])+'°'].forEach(function(x){r.appendChild(el('span','',x))});
+      g.appendChild(r)});b.appendChild(g)})
+  .catch(function(){if(q!==wSeq||wOK)return;$('wbody').textContent='';$('wbody').appendChild(el('p','empty','讀不到天氣，1 分鐘後再試。'));setTimeout(weather,6e4)})}
+
+/* YouTube */
+function parse(s){s=s.trim();if(!s)return null;var m;
+  if((m=s.match(/[?&]list=([\w-]+)/))&&!/^RD/.test(m[1]))return{l:m[1]};
+  if((m=s.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/)))return{v:m[1]};
+  return/^[\w-]{11}$/.test(s)?{v:s}:null}
+function lines(t){return t.split('\n').filter(function(x){return x.trim()})}
+var P=null,ready=false,items=[],cur=0,fails=0,stuck=0,apiWait=0;
+function vmsg(t,b){$('vmsg').hidden=!t;if(t){$('vtext').textContent=t;$('vbtn').textContent=b}}
+function videos(){items=lines(S.videos).map(parse).filter(Boolean);cur=0;fails=0;
+  if(!items.length){if(ready)P.stopVideo();vmsg('貼上 YouTube 影片、直播或播放清單的連結，就會在這裡一直播放。','加入影片');return}
+  vmsg('');if(ready)play();else if(!P)api()}
+function api(){if(window.YT&&YT.Player)return make();
+  var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=function(){s.remove();vmsg('連不上 YouTube，30 秒後再試。','檢查影片連結');clearTimeout(apiWait);apiWait=setTimeout(videos,3e4)};
+  document.head.appendChild(s)}
+window.onYouTubeIframeAPIReady=function(){make()};
+function make(){if(P)return;P=new YT.Player('player',{width:'100%',height:'100%',playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,origin:location.origin},
+  events:{onReady:function(){ready=true;P.mute();if(items.length)play()},
+  onStateChange:function(e){if(e.data===1){fails=0;stuck=0}if(e.data===0)ended()},
+  onError:function(){if(++fails>=Math.max(3,items.length)){fails=0;vmsg('這些影片無法在看板播放，可能是作者關閉了外部嵌入，請換一部。','更換影片');return}
+    if(items[cur]&&items[cur].l)P.nextVideo();else next()}}})}
+function play(){var i=items[cur];if(!i)return;
+  if(i.l)P.loadPlaylist({listType:'playlist',list:i.l});else P.loadVideoById(i.v)}
+function next(){cur=(cur+1)%items.length;play()}
+function ended(){if(!items.length)return;
+  if(items[cur].l){var l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return}next()}
+/* 卡在緩衝超過 1 分鐘就重新載入該影片 */
+setInterval(function(){if(!ready||!items.length||!$('vmsg').hidden)return;var s=P.getPlayerState();
+  if(s===3||s===-1){if(++stuck>=4){stuck=0;play()}}else stuck=0},15e3);
+window.addEventListener('online',function(){weather();if(items.length)videos()});
+
+/* 設定 */
+function crow(c){var r=el('div','row'),n=el('input'),d=el('input'),x=el('button','x','×');n.placeholder='名稱';n.value=c.name||'';n.setAttribute('aria-label','倒數名稱');
+  d.type='date';d.value=c.date||'';d.setAttribute('aria-label','倒數日期');x.type='button';x.setAttribute('aria-label','移除');x.onclick=function(){r.remove()};
+  r.appendChild(n);r.appendChild(d);r.appendChild(x);$('fc').appendChild(r)}
+function openS(){$('fv').value=S.videos;$('fp').value=S.place.name;$('fl').value=S.link;$('fc').textContent='';$('err').textContent='';
+  (S.counts.length?S.counts:[{}]).forEach(crow);$('sheet').hidden=false}
+$('open').onclick=$('vbtn').onclick=openS;$('cancel').onclick=function(){$('sheet').hidden=true};$('addc').onclick=function(){crow({})};
+$('cfg').onsubmit=function(e){e.preventDefault();var err=function(t){$('err').textContent=t;$('save').disabled=false};
+  var bad=lines($('fv').value).filter(function(x){return!parse(x)});if(bad.length)return err('這行不是 YouTube 影片連結：'+bad[0]);
+  var half=false,cs=[];[].forEach.call($('fc').children,function(r){var i=r.querySelectorAll('input'),n=i[0].value.trim(),d=i[1].value;if(n&&d)cs.push({name:n,date:d});else if(n||d)half=true});
+  if(half)return err('倒數日的名稱和日期都要填。');
+  var link=$('fl').value.trim();if(link&&!/^https?:\/\//i.test(link))return err('監控頁網址要以 https:// 開頭。');
+  var nm=$('fp').value.trim()||S.place.name,same=nm===S.place.name;$('save').disabled=true;
+  (same?Promise.resolve(S.place):getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&name='+encodeURIComponent(nm)).then(function(g){var r=g.results&&g.results[0];return r?{name:nm,lat:r.latitude,lon:r.longitude}:null}))
+  .then(function(p){if(!p)return err('找不到「'+nm+'」，試試縣市名或英文地名。');
+    var ch=S.videos!==$('fv').value;S.videos=$('fv').value;S.counts=cs;S.link=link;S.place=p;store();$('save').disabled=false;$('sheet').hidden=true;
+    counts();showLink();if(!same){wOK=false;weather()}if(ch||!$('vmsg').hidden)videos()})
+  .catch(function(){err('查詢地點失敗，請檢查網路。')})};
+function showLink(){$('link').hidden=!S.link;if(S.link)$('link').href=S.link}
+
+tick();setInterval(tick,1000);todos();showLink();weather();setInterval(weather,18e5);videos();
+})();
+</script>
+</body>
+</html>
